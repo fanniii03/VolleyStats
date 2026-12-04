@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using VolleyStats.Models;
@@ -43,8 +43,6 @@ public partial class MatchesPageViewModel : ObservableObject
         }
     }
 
-    // Az OnAppearing ezt hívja. Hiba esetén false értékkel tér vissza,
-    // ezért a hívó nem folytatja a sikeres betöltés utáni lépéseket.
     public async Task<bool> LoadAsync()
     {
         try
@@ -88,7 +86,8 @@ public partial class MatchesPageViewModel : ObservableObject
         AwayTeam = SelectedMatch.AwayTeam;
         MatchDate = SelectedMatch.Date;
         Location = SelectedMatch.Location;
-        Status = SelectedMatch.Status;
+        Status = string.IsNullOrWhiteSpace(SelectedMatch.Status) ? "Tervezett" : SelectedMatch.Status;
+
         if (Status == "Lejátszott")
         {
             HomeSetsWonText = SelectedMatch.HomeSetsWon.ToString();
@@ -99,6 +98,7 @@ public partial class MatchesPageViewModel : ObservableObject
             HomeSetsWonText = "";
             AwaySetsWonText = "";
         }
+
         ErrorMessage = "";
         IsEditing = true;
     }

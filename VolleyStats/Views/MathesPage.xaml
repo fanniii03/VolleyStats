@@ -6,7 +6,7 @@
              BackgroundColor="#1A1C23">
     <Grid RowDefinitions="Auto,*,Auto"
           Padding="20"
-          RowSpacing="12">
+          RowSpacing="4">
         <Label Text="Mérkőzések"
                FontSize="28"
                FontAttributes="Bold"
@@ -23,27 +23,99 @@
             </CollectionView.EmptyView>
             <CollectionView.ItemTemplate>
                 <DataTemplate>
-                    <Border Margin="0,5"
-                            Padding="14"
+                    <Border Margin="0,6"
+                            Padding="16"
                             Background="#252836"
                             Stroke="#2A2D39"
-                            StrokeShape="RoundRectangle 12">
-                        <Grid ColumnDefinitions="*,Auto"
-                              RowDefinitions="Auto,Auto">
-                            <Label Text="{Binding HomeTeam}"
-                                   FontAttributes="Bold"
-                                   TextColor="#E2E8F0" />
-                            <Label Grid.Column="1"
-                                   Text="{Binding AwayTeam}"
-                                   FontAttributes="Bold"
-                                   TextColor="#E2E8F0" />
-                            <Label Grid.Row="1"
-                                   Text="{Binding Date, StringFormat='{0:yyyy. MM. dd.}'}"
-                                   TextColor="#5C9CE6" />
-                            <Label Grid.Row="1"
-                                   Grid.Column="1"
-                                   Text="{Binding Location}"
-                                   TextColor="#94A3B8" />
+                            StrokeShape="RoundRectangle 14">
+                        <Grid RowDefinitions="Auto,Auto"
+                              RowSpacing="12">
+
+                            <Grid ColumnDefinitions="*,Auto">
+                                <HorizontalStackLayout Spacing="6"
+                                                       VerticalOptions="Center">
+                                    <Label Text="{Binding Date, StringFormat='{0:yyyy. MM. dd.}'}"
+                                           TextColor="#5C9CE6"
+                                           FontSize="12"
+                                           FontAttributes="Bold" />
+                                    <Label Text="•"
+                                           TextColor="#64748B"
+                                           FontSize="12" />
+                                    <Label Text="{Binding Location}"
+                                           TextColor="#94A3B8"
+                                           FontSize="12" />
+                                </HorizontalStackLayout>
+
+                                <Border Grid.Column="1"
+                                        Padding="8,3"
+                                        Background="#1A1C23"
+                                        StrokeThickness="0"
+                                        StrokeShape="RoundRectangle 6">
+                                    <Label Text="{Binding Status}"
+                                           TextColor="#F4D03F"
+                                           FontSize="11"
+                                           FontAttributes="Bold" />
+                                </Border>
+                            </Grid>
+
+                            <Grid Grid.Row="1"
+                                  ColumnDefinitions="*,Auto,*"
+                                  ColumnSpacing="12">
+
+                                <Label Text="{Binding HomeTeam}"
+                                       FontSize="17"
+                                       FontAttributes="Bold"
+                                       TextColor="#E2E8F0"
+                                       VerticalOptions="Center"
+                                       HorizontalOptions="Start" />
+
+                                <Border Grid.Column="1"
+                                        Padding="14,6"
+                                        Background="#1A1C23"
+                                        Stroke="#313A52"
+                                        StrokeShape="RoundRectangle 10">
+                                    <Label FontSize="24"
+                                           FontAttributes="Bold"
+                                           TextColor="#F4D03F"
+                                           HorizontalOptions="Center"
+                                           VerticalOptions="Center">
+                                        <Label.Text>
+                                            <MultiBinding StringFormat="{}{0} : {1}">
+                                                <Binding Path="HomeSetsWon" />
+                                                <Binding Path="AwaySetsWon" />
+                                            </MultiBinding>
+                                        </Label.Text>
+                                        <Label.Triggers>
+                                            <DataTrigger TargetType="Label"
+                                                         Binding="{Binding Status}"
+                                                         Value="Tervezett">
+                                                <Setter Property="Text"
+                                                        Value="- : -" />
+                                                <Setter Property="TextColor"
+                                                        Value="#64748B" />
+                                            </DataTrigger>
+                                            <DataTrigger TargetType="Label"
+                                                         Binding="{Binding Status}"
+                                                         Value="Elhalasztott">
+                                                <Setter Property="Text"
+                                                        Value="- : -" />
+                                                <Setter Property="TextColor"
+                                                        Value="#64748B" />
+                                            </DataTrigger>
+                                        </Label.Triggers>
+                                    </Label>
+                                </Border>
+
+                                <Label Grid.Column="2"
+                                       Text="{Binding AwayTeam}"
+                                       FontSize="17"
+                                       FontAttributes="Bold"
+                                       TextColor="#E2E8F0"
+                                       VerticalOptions="Center"
+                                       HorizontalOptions="End"
+                                       HorizontalTextAlignment="End" />
+                            </Grid>
+
                         </Grid>
                     </Border>
                 </DataTemplate>
@@ -51,6 +123,9 @@
         </CollectionView>
         <VerticalStackLayout Grid.Row="2"
                              Spacing="8">
+            <Label Text="{Binding ErrorMessage}"
+                   TextColor="#E06C75"
+                   IsVisible="{Binding IsNotEditing}" />
             <VerticalStackLayout IsVisible="{Binding IsNotEditing}"
                                  Spacing="8">
                 <Button Text="Új mérkőzés"
@@ -66,42 +141,75 @@
                         BackgroundColor="#D9534F"
                         TextColor="White" />
             </VerticalStackLayout>
-            <VerticalStackLayout IsVisible="{Binding IsEditing}"
-                                 Spacing="8">
-                <Entry Placeholder="Hazai csapat"
-                       Text="{Binding HomeTeam}" />
-                <Entry Placeholder="Vendég csapat"
-                       Text="{Binding AwayTeam}" />
-                <Entry Placeholder="Helyszín"
-                       Text="{Binding Location}" />
-                <DatePicker Date="{Binding MatchDate}" />
-                <Picker Title="Állapot"
-                        ItemsSource="{Binding AvailableStatuses}"
-                        SelectedItem="{Binding Status}" />
-                <Grid ColumnDefinitions="*,*"
-                      ColumnSpacing="8">
-                    <Entry Placeholder="Hazai szett"
-                           Text="{Binding HomeSetsWonText}"
-                           Keyboard="Numeric"
-                           IsEnabled="{Binding IsScoreEnabled}" />
-                    <Entry Grid.Column="1"
-                           Placeholder="Vendég szett"
-                           Text="{Binding AwaySetsWonText}"
-                           Keyboard="Numeric"
-                           IsEnabled="{Binding IsScoreEnabled}" />
-                </Grid>
-                <Label Text="{Binding ErrorMessage}"
-                       TextColor="#E06C75" />
-                <Grid ColumnDefinitions="*,*">
-                    <Button Text="Mégse"
-                            Command="{Binding CancelCommand}" />
-                    <Button Grid.Column="1"
-                            Text="Mentés"
-                            Command="{Binding SaveMatchCommand}"
-                            BackgroundColor="#F4D03F"
-                            TextColor="#1A1C23" />
-                </Grid>
-            </VerticalStackLayout>
+            <ScrollView IsVisible="{Binding IsEditing}"
+                        MaximumHeightRequest="420">
+                <VerticalStackLayout Spacing="8">
+                    <Entry TextColor="#E2E8F0"
+                           PlaceholderColor="#94A3B8"
+                           Placeholder="Hazai csapat"
+                           Text="{Binding HomeTeam}" />
+                    <Entry TextColor="#E2E8F0"
+                           PlaceholderColor="#94A3B8"
+                           Placeholder="Vendég csapat"
+                           Text="{Binding AwayTeam}" />
+                    <Picker TextColor="#E2E8F0"
+                            TitleColor="#94A3B8"
+                            Title="Állapot"
+                            ItemsSource="{Binding AvailableStatuses}"
+                            SelectedItem="{Binding Status}" />
+                    <Entry TextColor="#E2E8F0"
+                           PlaceholderColor="#94A3B8"
+                           Placeholder="Helyszín"
+                           Text="{Binding Location}" />
+                    <DatePicker TextColor="#E2E8F0" 
+                                Date="{Binding MatchDate}" />
+                    
+                    <Grid ColumnDefinitions="*,*"
+                          ColumnSpacing="8">
+                        <Entry Placeholder="Hazai szett"
+                               Text="{Binding HomeSetsWonText}"
+                               Keyboard="Numeric"
+                               IsEnabled="{Binding IsScoreEnabled}">
+                            <Entry.Triggers>
+                                <DataTrigger TargetType="Entry"
+                                             Binding="{Binding IsScoreEnabled}"
+                                             Value="False">
+                                    <Setter Property="Opacity"
+                                            Value="0.4" />
+                                </DataTrigger>
+                            </Entry.Triggers>
+                        </Entry>
+                        <Entry Grid.Column="1"
+                               Placeholder="Vendég szett"
+                               Text="{Binding AwaySetsWonText}"
+                               Keyboard="Numeric"
+                               IsEnabled="{Binding IsScoreEnabled}">
+                            <Entry.Triggers>
+                                <DataTrigger TargetType="Entry"
+                                             Binding="{Binding IsScoreEnabled}"
+                                             Value="False">
+                                    <Setter Property="Opacity"
+                                            Value="0.4" />
+                                </DataTrigger>
+                            </Entry.Triggers>
+                        </Entry>
+                    </Grid>
+                    <Label Text="{Binding ErrorMessage}"
+                           TextColor="#E06C75" />
+                    <Grid ColumnDefinitions="*,*"
+                          ColumnSpacing="8">
+                        <Button Text="Mégse"
+                                BackgroundColor="#313A52"
+                                TextColor="#E2E8F0"
+                                Command="{Binding CancelCommand}" />
+                        <Button Grid.Column="1"
+                                Text="Mentés"
+                                Command="{Binding SaveMatchCommand}"
+                                BackgroundColor="#F4D03F"
+                                TextColor="#1A1C23" />
+                    </Grid>
+                </VerticalStackLayout>
+            </ScrollView>
         </VerticalStackLayout>
     </Grid>
 </ContentPage>
