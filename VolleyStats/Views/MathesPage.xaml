@@ -161,9 +161,9 @@
                            PlaceholderColor="#94A3B8"
                            Placeholder="Helyszín"
                            Text="{Binding Location}" />
-                    <DatePicker TextColor="#E2E8F0" 
+                    <DatePicker TextColor="#E2E8F0"
                                 Date="{Binding MatchDate}" />
-                    
+
                     <Grid ColumnDefinitions="*,*"
                           ColumnSpacing="8">
                         <Entry Placeholder="Hazai szett"

@@ -35,7 +35,10 @@ public partial class PlayerProfilePageViewModel : ObservableObject
     private async Task AddPlayerAsync()
     {
         if (!ValidatePlayer()) return;
-        if (await HasDuplicateJerseyNumberAsync()) return;
+        if (await HasDuplicateJerseyNumberAsync())
+        {
+            return;
+        }
         try
         {
             await database.InsertPlayerAsync(Player!);
@@ -50,8 +53,14 @@ public partial class PlayerProfilePageViewModel : ObservableObject
     [RelayCommand]
     private async Task UpdatePlayerAsync()
     {
-        if (!ValidatePlayer()) return;
-        if (await HasDuplicateJerseyNumberAsync()) return;
+        if (!ValidatePlayer())
+        {
+            return;
+        }
+        if (await HasDuplicateJerseyNumberAsync())
+        {
+            return;
+        }
         try
         {
             await database.UpdatePlayerAsync(Player!);
@@ -65,8 +74,18 @@ public partial class PlayerProfilePageViewModel : ObservableObject
 
     private bool ValidatePlayer()
     {
-        if (Player is null) { ErrorMessage = "Nincs kiválasztott játékos."; return false; }
-        if (Player.TeamId == 0) { ErrorMessage = "A játékoshoz csapat kiválasztása szükséges."; return false; }
+        if (Player is null)
+        {
+
+            ErrorMessage = "Nincs kiválasztott játékos.";
+            return false;
+
+        }
+        if (Player.TeamId == 0)
+        {
+            ErrorMessage = "A játékoshoz csapat kiválasztása szükséges.";
+            return false;
+        }
         if (string.IsNullOrWhiteSpace(Player.Name) || string.IsNullOrWhiteSpace(Player.Position))
         {
             ErrorMessage = "A név és a poszt kitöltése kötelező.";
@@ -148,9 +167,11 @@ public partial class PlayerProfilePageViewModel : ObservableObject
             Directory.CreateDirectory(folder);
             var fileName = $"player_{Player.Id}_{DateTime.UtcNow:yyyyMMddHHmmss}.jpg";
             var destinationPath = Path.Combine(folder, fileName);
+
             await using var input = await photo.OpenReadAsync();
             await using var output = File.Create(destinationPath);
             await input.CopyToAsync(output);
+
             Player.PhotoPath = destinationPath;
             ErrorMessage = "Profilkép elkészült. A játékos mentésekor kerül az adatbázisba.";
         }

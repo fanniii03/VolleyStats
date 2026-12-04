@@ -99,7 +99,11 @@ public partial class PlayersPageViewModel : ObservableObject
     private async Task NewPlayerAsync()
     {
         ErrorMessage = "";
-        if (SelectedTeam is null) { ErrorMessage = "Előbb válassz vagy hozz létre egy csapatot!"; return; }
+        if (SelectedTeam is null) 
+        { 
+            ErrorMessage = "Előbb válassz vagy hozz létre egy csapatot!"; 
+            return; 
+        }
         var newPlayer = new Player { TeamId = SelectedTeam.Id };
         await OpenProfileAsync(newPlayer);
     }
