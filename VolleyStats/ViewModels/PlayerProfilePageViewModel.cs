@@ -72,12 +72,12 @@ public partial class PlayerProfilePageViewModel : ObservableObject
             ErrorMessage = "A név és a poszt kitöltése kötelező.";
             return false;
         }
-        if (Player.JerseyNumber is < 0 or > 99)
+        if (Player.JerseyNumber is null or < 0 or > 99)
         {
             ErrorMessage = "A mezszám 0 és 99 közötti egész szám legyen.";
             return false;
         }
-        if (Player.HeightCm is < 100 or > 260 || Player.SpikeHeightCm is < 100 or > 400)
+        if (Player.HeightCm is null or < 100 or > 260 || Player.SpikeHeightCm is < 100 or > 400)
         {
             ErrorMessage = "Ellenőrizd a magasságokat (cm).";
             return false;
@@ -90,7 +90,7 @@ public partial class PlayerProfilePageViewModel : ObservableObject
 
     private async Task<bool> HasDuplicateJerseyNumberAsync()
     {
-        if (Player is not null && await database.PlayerNumberExistsAsync(Player.TeamId, Player.JerseyNumber, Player.Id))
+        if (Player?.JerseyNumber is not null && await database.PlayerNumberExistsAsync(Player.TeamId, Player.JerseyNumber.Value, Player.Id))
         {
             ErrorMessage = "Ez a mezszám már foglalt ebben a csapatban.";
             return true;

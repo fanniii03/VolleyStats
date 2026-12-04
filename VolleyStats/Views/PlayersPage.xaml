@@ -113,7 +113,7 @@
                         TextColor="#1A1C23"
                         FontAttributes="Bold"
                         HeightRequest="48" />
-                <Button Text="Szerkesztés / Fotó"
+                <Button Text="Szerkesztés / Fotó / Megosztás"
                         Command="{Binding EditPlayerCommand}"
                         BackgroundColor="#313A52"
                         TextColor="#E2E8F0"
