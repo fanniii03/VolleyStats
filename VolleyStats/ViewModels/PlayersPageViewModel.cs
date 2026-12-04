@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using VolleyStats.Models;
@@ -25,17 +25,26 @@ public partial class PlayersPageViewModel : ObservableObject
 
     public async Task LoadAsync()
     {
-        await database.InitializeAsync();
-        var selectedTeamId = SelectedTeam?.Id;
-        isLoading = true;
         try
         {
-            Teams.Clear();
-            foreach (var team in await database.GetTeamsAsync()) Teams.Add(team);
-            SelectedTeam = Teams.FirstOrDefault(team => team.Id == selectedTeamId) ?? Teams.FirstOrDefault();
+            await database.InitializeAsync();
+            var selectedTeamId = SelectedTeam?.Id;
+            isLoading = true;
+            try
+            {
+                Teams.Clear();
+                foreach (var team in await database.GetTeamsAsync()) Teams.Add(team);
+                SelectedTeam = Teams.FirstOrDefault(team => team.Id == selectedTeamId) ?? Teams.FirstOrDefault();
+            }
+            finally { isLoading = false; }
+
+            ErrorMessage = "";
+            await LoadPlayersAsync();
         }
-        finally { isLoading = false; }
-        await LoadPlayersAsync();
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Az adatok betöltése nem sikerült: {ex.Message}";
+        }
     }
 
     partial void OnSelectedTeamChanged(Team? value)
@@ -51,10 +60,17 @@ public partial class PlayersPageViewModel : ObservableObject
 
     private async Task LoadPlayersAsync()
     {
-        Players.Clear();
-        SelectedPlayer = null;
-        if (SelectedTeam is null) return;
-        foreach (var player in await database.GetPlayersAsync(SelectedTeam.Id)) Players.Add(player);
+        try
+        {
+            Players.Clear();
+            SelectedPlayer = null;
+            if (SelectedTeam is null) return;
+            foreach (var player in await database.GetPlayersAsync(SelectedTeam.Id)) Players.Add(player);
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"A játékosok betöltése nem sikerült: {ex.Message}";
+        }
     }
 
     [RelayCommand]
@@ -65,11 +81,18 @@ public partial class PlayersPageViewModel : ObservableObject
         if (string.IsNullOrWhiteSpace(name)) { TeamErrorMessage = "Add meg a csapat nevét!"; return; }
         if (Teams.Any(team => string.Equals(team.Name, name, StringComparison.OrdinalIgnoreCase))) { TeamErrorMessage = "Ez a csapat már létezik!"; return; }
 
-        var team = new Team { Name = name };
-        await database.SaveAsync(team);
-        Teams.Add(team);
-        SelectedTeam = team;
-        NewTeamName = "";
+        try
+        {
+            var team = new Team { Name = name };
+            await database.SaveAsync(team);
+            Teams.Add(team);
+            SelectedTeam = team;
+            NewTeamName = "";
+        }
+        catch (Exception ex)
+        {
+            TeamErrorMessage = $"A csapat mentése nem sikerült: {ex.Message}";
+        }
     }
 
     [RelayCommand]
@@ -97,8 +120,16 @@ public partial class PlayersPageViewModel : ObservableObject
             "Mégse");
         if (!confirmed) return;
 
-        await database.DeleteAsync(SelectedPlayer);
-        await LoadPlayersAsync();
+        try
+        {
+            await database.DeleteAsync(SelectedPlayer);
+            ErrorMessage = "";
+            await LoadPlayersAsync();
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"A játékos törlése nem sikerült: {ex.Message}";
+        }
     }
 
     private static Task OpenProfileAsync(Player player) => Shell.Current.GoToAsync(

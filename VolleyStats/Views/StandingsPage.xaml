@@ -5,7 +5,7 @@
              Title="Tabella"
              BackgroundColor="#1A1C23">
     <Grid Padding="16"
-          RowDefinitions="Auto,Auto,*"
+          RowDefinitions="Auto,Auto,*,Auto"
           RowSpacing="10">
         <Label Text="Bajnoki tabella"
                FontSize="28"
@@ -89,5 +89,8 @@
                 </DataTemplate>
             </CollectionView.ItemTemplate>
         </CollectionView>
+        <Label Grid.Row="3"
+               Text="{Binding ErrorMessage}"
+               TextColor="#E06C75" />
     </Grid>
 </ContentPage>

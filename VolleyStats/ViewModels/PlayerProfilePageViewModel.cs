@@ -77,7 +77,7 @@ public partial class PlayerProfilePageViewModel : ObservableObject
             ErrorMessage = "A mezszám 0 és 99 közötti egész szám legyen.";
             return false;
         }
-        if (Player.HeightCm is null or < 100 or > 260 || Player.SpikeHeightCm is < 100 or > 400)
+        if (Player.HeightCm is null or < 100 or > 260 || Player.SpikeHeightCm is null or < 100 or > 400)
         {
             ErrorMessage = "Ellenőrizd a magasságokat (cm).";
             return false;

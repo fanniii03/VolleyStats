@@ -1,4 +1,5 @@
-﻿using System.Collections.ObjectModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using System.Collections.ObjectModel;
 using VolleyStats.Models;
 using VolleyStats.Services;
 
@@ -16,10 +17,11 @@ public class StandingRow
     public string SetsDisplay => $"{SetsWon}:{SetsLost}";
 }
 
-public class StandingsPageViewModel
+public partial class StandingsPageViewModel : ObservableObject
 {
     private readonly DatabaseService database;
     public ObservableCollection<StandingRow> Standings { get; } = new();
+    [ObservableProperty] private string errorMessage = "";
     public StandingsPageViewModel(DatabaseService database)
     {
         this.database = database;
@@ -27,34 +29,47 @@ public class StandingsPageViewModel
 
     public async Task LoadAsync()
     {
-        await database.InitializeAsync();
-        var rows = new Dictionary<string, StandingRow>(StringComparer.OrdinalIgnoreCase);
-        foreach (var match in (await database.GetMatchesAsync()).Where(m => m.Status == "Lejátszott"))
+        try
         {
-            var home = GetOrCreate(rows, match.HomeTeam);
-            var away = GetOrCreate(rows, match.AwayTeam);
-            home.Played++; 
-            away.Played++;
-            home.SetsWon += match.HomeSetsWon; 
-            home.SetsLost += match.AwaySetsWon;
-            away.SetsWon += match.AwaySetsWon; 
-            away.SetsLost += match.HomeSetsWon;
-            if (match.HomeSetsWon > match.AwaySetsWon)
+            await database.InitializeAsync();
+            var rows = new Dictionary<string, StandingRow>(StringComparer.OrdinalIgnoreCase);
+            foreach (var match in (await database.GetMatchesAsync()).Where(m => m.Status == "Lejátszott"))
             {
-                home.Won++; away.Lost++;
-                home.Points += match.AwaySetsWon <= 1 ? 3 : 2;
-                away.Points += match.AwaySetsWon == 2 ? 1 : 0;
+                var home = GetOrCreate(rows, match.HomeTeam);
+                var away = GetOrCreate(rows, match.AwayTeam);
+                home.Played++;
+                away.Played++;
+                home.SetsWon += match.HomeSetsWon;
+                home.SetsLost += match.AwaySetsWon;
+                away.SetsWon += match.AwaySetsWon;
+                away.SetsLost += match.HomeSetsWon;
+                if (match.HomeSetsWon > match.AwaySetsWon)
+                {
+                    home.Won++; away.Lost++;
+                    home.Points += match.AwaySetsWon <= 1 ? 3 : 2;
+                    away.Points += match.AwaySetsWon == 2 ? 1 : 0;
+                }
+                else
+                {
+                    away.Won++; home.Lost++;
+                    away.Points += match.HomeSetsWon <= 1 ? 3 : 2;
+                    home.Points += match.HomeSetsWon == 2 ? 1 : 0;
+                }
             }
-            else
+
+            Standings.Clear();
+            foreach (var row in rows.Values.OrderByDescending(r => r.Points).ThenByDescending(r => r.Won)
+                .ThenByDescending(r => r.SetsWon - r.SetsLost).ThenBy(r => r.TeamName))
             {
-                away.Won++; home.Lost++;
-                away.Points += match.HomeSetsWon <= 1 ? 3 : 2;
-                home.Points += match.HomeSetsWon == 2 ? 1 : 0;
+                Standings.Add(row);
             }
+
+            ErrorMessage = "";
         }
-        Standings.Clear();
-        foreach (var row in rows.Values.OrderByDescending(r => r.Points).ThenByDescending(r => r.Won)
-            .ThenByDescending(r => r.SetsWon - r.SetsLost).ThenBy(r => r.TeamName)) Standings.Add(row);
+        catch (Exception ex)
+        {
+            ErrorMessage = $"A tabella betöltése nem sikerült: {ex.Message}";
+        }
     }
 
     private static StandingRow GetOrCreate(Dictionary<string, StandingRow> rows, string name)
