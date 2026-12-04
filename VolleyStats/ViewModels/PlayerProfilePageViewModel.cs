@@ -13,7 +13,10 @@ public partial class PlayerProfilePageViewModel : ObservableObject
     private Player? player;
     [ObservableProperty] 
     private string errorMessage = "";
-    public PlayerProfilePageViewModel(DatabaseService database) => this.database = database;
+    public PlayerProfilePageViewModel(DatabaseService database)
+    {
+        this.database = database;
+    }
 
     [RelayCommand] private async Task SaveAsync()
     {
@@ -41,6 +44,7 @@ public partial class PlayerProfilePageViewModel : ObservableObject
             { 
                 ErrorMessage = "Ezen az eszközön nem érhető el a kamera."; 
                 return; }
+
             var photo = await MediaPicker.Default.CapturePhotoAsync();
             if (photo is null) return;
             var folder = Path.Combine(FileSystem.AppDataDirectory, "player-photos");

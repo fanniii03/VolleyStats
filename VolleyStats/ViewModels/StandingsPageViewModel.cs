@@ -20,7 +20,10 @@ public class StandingsPageViewModel
 {
     private readonly DatabaseService database;
     public ObservableCollection<StandingRow> Standings { get; } = new();
-    public StandingsPageViewModel(DatabaseService database) => this.database = database;
+    public StandingsPageViewModel(DatabaseService database)
+    {
+        this.database = database;
+    }
 
     public async Task LoadAsync()
     {
@@ -30,9 +33,12 @@ public class StandingsPageViewModel
         {
             var home = GetOrCreate(rows, match.HomeTeam);
             var away = GetOrCreate(rows, match.AwayTeam);
-            home.Played++; away.Played++;
-            home.SetsWon += match.HomeSetsWon; home.SetsLost += match.AwaySetsWon;
-            away.SetsWon += match.AwaySetsWon; away.SetsLost += match.HomeSetsWon;
+            home.Played++; 
+            away.Played++;
+            home.SetsWon += match.HomeSetsWon; 
+            home.SetsLost += match.AwaySetsWon;
+            away.SetsWon += match.AwaySetsWon; 
+            away.SetsLost += match.HomeSetsWon;
             if (match.HomeSetsWon > match.AwaySetsWon)
             {
                 home.Won++; away.Lost++;

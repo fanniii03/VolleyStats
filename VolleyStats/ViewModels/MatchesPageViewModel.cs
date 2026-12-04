@@ -31,7 +31,10 @@ public partial class MatchesPageViewModel : ObservableObject
     private string errorMessage = "";
     [ObservableProperty, NotifyPropertyChangedFor(nameof(IsNotEditing))] private bool isEditing;
     public bool IsNotEditing => !IsEditing;
-    public MatchesPageViewModel(DatabaseService database) => this.database = database;
+    public MatchesPageViewModel(DatabaseService database)
+    {
+        this.database = database;
+    }
 
     public async Task LoadAsync()
     {
@@ -41,7 +44,10 @@ public partial class MatchesPageViewModel : ObservableObject
     }
 
     [RelayCommand] private void NewMatch() 
-    { Cancel(); IsEditing = true; }
+    { 
+        Cancel(); 
+        IsEditing = true; 
+    }
     [RelayCommand] private void EditMatch()
     {
         if (SelectedMatch is null) 
@@ -70,11 +76,13 @@ public partial class MatchesPageViewModel : ObservableObject
         if (string.Equals(HomeTeam.Trim(), AwayTeam.Trim(), StringComparison.OrdinalIgnoreCase)) 
         { 
             ErrorMessage = "A két csapat nem lehet ugyanaz."; 
-            return; }
+            return; 
+        }
         if (!int.TryParse(HomeSetsWonText, out var homeSets) || !int.TryParse(AwaySetsWonText, out var awaySets)
             || homeSets is < 0 or > 3 || awaySets is < 0 or > 3) 
         { 
-            ErrorMessage = "A szettarány 0 és 3 közötti egész szám legyen."; return; 
+            ErrorMessage = "A szettarány 0 és 3 közötti egész szám legyen."; 
+            return; 
         }
         if (Status == "Lejátszott" && (homeSets == awaySets || Math.Max(homeSets, awaySets) != 3)) 
         { 
@@ -99,7 +107,8 @@ public partial class MatchesPageViewModel : ObservableObject
             return; 
         }
         await database.DeleteAsync(SelectedMatch); 
-        await LoadAsync(); Cancel();
+        await LoadAsync(); 
+        Cancel();
     }
     [RelayCommand] private void Cancel()
     {

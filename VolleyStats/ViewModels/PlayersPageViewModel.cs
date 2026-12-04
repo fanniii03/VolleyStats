@@ -37,17 +37,6 @@ public partial class PlayersPageViewModel : ObservableObject
     public PlayersPageViewModel(DatabaseService database)
     { this.database = database; }
 
-    //public async Task LoadAsync()
-    //{
-    //    await database.InitializeAsync();
-    //    var selectedTeamId = SelectedTeam?.Id;
-    //    Teams.Clear();
-    //    foreach (var team in await database.GetTeamsAsync()) 
-    //        Teams.Add(team);
-    //    SelectedTeam = Teams.FirstOrDefault(t => t.Id == selectedTeamId) 
-    //        ?? Teams.FirstOrDefault();
-    //    await LoadPlayersAsync();
-    //}
     public async Task LoadAsync()
     {
         await database.InitializeAsync();
@@ -60,11 +49,9 @@ public partial class PlayersPageViewModel : ObservableObject
         {
             Teams.Clear();
 
-            foreach (var team in await database.GetTeamsAsync())
-                Teams.Add(team);
+            foreach (var team in await database.GetTeamsAsync()) Teams.Add(team);
 
-            SelectedTeam = Teams.FirstOrDefault(t => t.Id == selectedTeamId)
-                           ?? Teams.FirstOrDefault();
+            SelectedTeam = Teams.FirstOrDefault(t => t.Id == selectedTeamId) ?? Teams.FirstOrDefault();
         }
         finally
         {
@@ -79,10 +66,7 @@ public partial class PlayersPageViewModel : ObservableObject
         if (!isLoading)
             _ = LoadPlayersAsync();
     }
-    //partial void OnSelectedPlayerChanged(Player? value)
-    //{
-    //    if (value is not null && IsNotEditing) _ = OpenProfileAsync(value);
-    //}
+ 
     private async Task LoadPlayersAsync()
     {
         Players.Clear();
@@ -105,10 +89,13 @@ public partial class PlayersPageViewModel : ObservableObject
             TeamErrorMessage = "Add meg a csapat nevét!"; 
             return; 
         }
+
         if (Teams.Any(t => string.Equals(t.Name, name, StringComparison.OrdinalIgnoreCase))) 
         { 
             TeamErrorMessage = "Ez a csapat már létezik!"; 
-            return; }
+            return; 
+        }
+
         var team = new Team { Name = name };
         await database.SaveAsync(team);
         Teams.Add(team); SelectedTeam = team; 
