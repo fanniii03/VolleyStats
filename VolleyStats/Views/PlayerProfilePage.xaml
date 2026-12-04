@@ -33,10 +33,11 @@
                            Keyboard="Numeric"
                            TextColor="#E2E8F0"
                            PlaceholderColor="#94A3B8" />
-                    <Entry Placeholder="Poszt"
-                           Text="{Binding Player.Position}"
-                           TextColor="#E2E8F0"
-                           PlaceholderColor="#94A3B8" />
+                    <Picker Title="Válassz posztot"
+                            ItemsSource="{Binding AvailablePositions}"
+                            SelectedItem="{Binding Player.Position, Mode=TwoWay}"
+                            TitleColor="#94A3B8"
+                            TextColor="#E2E8F0" />
                     <Entry Placeholder="Magasság (cm)"
                            Text="{Binding Player.HeightCm}"
                            Keyboard="Numeric"
@@ -49,8 +50,15 @@
                            PlaceholderColor="#94A3B8" />
                     <Label Text="{Binding ErrorMessage}"
                            TextColor="#F4D03F" />
-                    <Button Text="Profil mentése"
-                            Command="{Binding SaveCommand}"
+                    <Button Text="Új felvétel (Hozzáadás)"
+                            Command="{Binding AddPlayerCommand}"
+                            IsVisible="{Binding IsNewPlayer}"
+                            BackgroundColor="#F4D03F"
+                            TextColor="#1A1C23"
+                            FontAttributes="Bold" />
+                    <Button Text="Módosítás (Mentés)"
+                            Command="{Binding UpdatePlayerCommand}"
+                            IsVisible="{Binding IsExistingPlayer}"
                             BackgroundColor="#F4D03F"
                             TextColor="#1A1C23"
                             FontAttributes="Bold" />

@@ -74,20 +74,22 @@
                        Text="{Binding AwayTeam}" />
                 <Entry Placeholder="Helyszín"
                        Text="{Binding Location}" />
-                <Grid ColumnDefinitions="*,*"
-                      ColumnSpacing="8">
-                    <Entry Placeholder="Hazai szett"
-                           Text="{Binding HomeSetsWonText}"
-                           Keyboard="Numeric" />
-                    <Entry Grid.Column="1"
-                           Placeholder="Vendég szett"
-                           Text="{Binding AwaySetsWonText}"
-                           Keyboard="Numeric" />
-                </Grid>
                 <DatePicker Date="{Binding MatchDate}" />
                 <Picker Title="Állapot"
                         ItemsSource="{Binding AvailableStatuses}"
                         SelectedItem="{Binding Status}" />
+                <Grid ColumnDefinitions="*,*"
+                      ColumnSpacing="8">
+                    <Entry Placeholder="Hazai szett"
+                           Text="{Binding HomeSetsWonText}"
+                           Keyboard="Numeric"
+                           IsEnabled="{Binding IsScoreEnabled}" />
+                    <Entry Grid.Column="1"
+                           Placeholder="Vendég szett"
+                           Text="{Binding AwaySetsWonText}"
+                           Keyboard="Numeric"
+                           IsEnabled="{Binding IsScoreEnabled}" />
+                </Grid>
                 <Label Text="{Binding ErrorMessage}"
                        TextColor="#E06C75" />
                 <Grid ColumnDefinitions="*,*">
